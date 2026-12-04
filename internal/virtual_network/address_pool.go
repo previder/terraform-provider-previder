@@ -29,31 +29,38 @@ type resourceDataAddressPool struct {
 func addressPoolSchemaAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"id": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "ID of the address pool",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"start": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "First address of the pool",
+			Required:            true,
 		},
 		"end": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Last address of the pool",
+			Required:            true,
 		},
 		"mask": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Network mask of the pool, e.g. `255.255.255.0` for IPv4 or `ffff:ffff:ffff:ffff::` for IPv6",
+			Required:            true,
 		},
 		"gateway": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Gateway address of the pool",
+			Optional:            true,
+			Computed:            true,
 		},
 		"type": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Address type, either `IPV4` or `IPV6`",
+			Required:            true,
 		},
 		"nameservers": schema.ListAttribute{
-			ElementType: types.StringType,
-			Optional:    true,
-			Computed:    true,
+			MarkdownDescription: "List of name servers assigned to the pool",
+			ElementType:         types.StringType,
+			Optional:            true,
+			Computed:            true,
 		},
 	}
 }

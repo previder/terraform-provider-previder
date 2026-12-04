@@ -44,6 +44,7 @@ func (r *secureVaultResourceImpl) Configure(_ context.Context, req resource.Conf
 }
 
 func (r *secureVaultResourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema.MarkdownDescription = "Manages a Previder Secure Vault. A secure vault has its own lifecycle and can be created without a Kubernetes cluster.\n\nThe API returns the bootstrap `token` only during creation. Terraform keeps it in state, so restrict access to state and state backups."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the secure vault",
@@ -53,7 +54,8 @@ func (r *secureVaultResourceImpl) Schema(_ context.Context, _ resource.SchemaReq
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the secure vault",
+			Required:            true,
 		},
 		"group": schema.StringAttribute{
 			MarkdownDescription: "ID or name of the group this secure vault belongs to",
@@ -64,7 +66,8 @@ func (r *secureVaultResourceImpl) Schema(_ context.Context, _ resource.SchemaReq
 			},
 		},
 		"state": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Current state of the secure vault, e.g. `READY`",
+			Computed:            true,
 		},
 		"termination_protected": schema.BoolAttribute{
 			MarkdownDescription: "Protect the secure vault from being deleted",

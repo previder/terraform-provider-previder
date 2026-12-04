@@ -51,6 +51,7 @@ func (r *resourceImpl) Configure(_ context.Context, req resource.ConfigureReques
 
 func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 
+	resp.Schema.MarkdownDescription = "Manages a Previder Kubernetes cluster."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the Kubernetes Cluster",
@@ -60,99 +61,120 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the Kubernetes cluster",
+			Required:            true,
 		},
 		"state": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Current state of the Kubernetes cluster",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"version": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Kubernetes version. Required when `auto_update` is `false`",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"vips": schema.ListAttribute{
-			Required:    true,
-			ElementType: types.StringType,
+			MarkdownDescription: "Virtual IP address(es) in your own network to reach the cluster",
+			Required:            true,
+			ElementType:         types.StringType,
 			PlanModifiers: []planmodifier.List{
 				listplanmodifier.RequiresReplaceIfConfigured(),
 			},
 		},
 		"endpoints": schema.ListAttribute{
-			Optional:    true,
-			ElementType: types.StringType,
+			MarkdownDescription: "Extra SANs with which the cluster certificates will be reachable",
+			Optional:            true,
+			ElementType:         types.StringType,
 		},
 		"minimal_nodes": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Default number of worker nodes",
+			Required:            true,
 		},
 		"maximal_nodes": schema.Int64Attribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Maximum number of worker nodes. Required when `auto_scale_enabled` is `true`",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.Int64{
 				int64planmodifier.UseStateForUnknown(),
 			},
 		},
 		"auto_update": schema.BoolAttribute{
-			Optional: true,
+			MarkdownDescription: "Automatically update the Kubernetes version. Required when `version` is not set",
+			Optional:            true,
 			PlanModifiers: []planmodifier.Bool{
 				boolplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"auto_scale_enabled": schema.BoolAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Enable automatic scaling of worker nodes between `minimal_nodes` and `maximal_nodes`",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.Bool{
 				boolplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"control_plane_cpu_cores": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Number of CPU cores per control plane node",
+			Required:            true,
 		},
 		"control_plane_memory_gb": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Memory per control plane node in GB",
+			Required:            true,
 		},
 		"control_plane_storage_gb": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Storage per control plane node in GB",
+			Required:            true,
 		},
 		"node_cpu_cores": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Number of CPU cores per worker node",
+			Required:            true,
 		},
 		"node_memory_gb": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Memory per worker node in GB",
+			Required:            true,
 		},
 		"node_storage_gb": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Storage per worker node in GB",
+			Required:            true,
 		},
 		"compute_cluster": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Compute cluster for the nodes. A global cluster like `express` spreads the nodes over locations; a specific location such as `express-pdc1` runs all nodes in that location",
+			Required:            true,
 		},
 		"cni": schema.StringAttribute{
-			Optional: true,
+			MarkdownDescription: "CNI to install. Leave empty to install your own CNI, or choose a supported CNI from the Previder Portal",
+			Optional:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplace(),
 			},
 		},
 		"high_available_control_plane": schema.BoolAttribute{
-			Required: true,
+			MarkdownDescription: "Deploy 3 control plane nodes instead of 1",
+			Required:            true,
 		},
 		"network": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "ID or name of the virtual network the cluster is deployed in",
+			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),
 			},
 		},
 		"reference": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Reference of the Kubernetes cluster",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"kubeconfig": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Kubeconfig to access the cluster",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},

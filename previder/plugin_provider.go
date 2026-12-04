@@ -38,19 +38,21 @@ func (p *PreviderProvider) Metadata(_ context.Context, _ provider.MetadataReques
 // Schema should return the schema for this provider.
 func (p *PreviderProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
+		MarkdownDescription: "The Previder provider is used to interact with resources in the Previder IaaS environment. " +
+			"The provider needs to be configured with an API token that is provided by Previder.",
 		Attributes: map[string]schema.Attribute{
 			"token": schema.StringAttribute{
 				Optional:    true,
 				Sensitive:   true,
-				Description: "The token key for API operations.",
+				Description: "API token for accessing resources in the Previder IaaS environment. Can also be set with the `PREVIDER_TOKEN` environment variable.",
 			},
 			"url": schema.StringAttribute{
 				Optional:    true,
-				Description: "The API endpoint URL.",
+				Description: "The API endpoint URL. Can also be set with the `PREVIDER_URL` environment variable.",
 			},
 			"customer": schema.StringAttribute{
 				Optional:    true,
-				Description: "An optional sub customer object id",
+				Description: "Object ID of a sub customer to perform actions in by default.",
 			},
 		},
 	}
