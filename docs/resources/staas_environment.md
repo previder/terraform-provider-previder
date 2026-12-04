@@ -26,7 +26,7 @@ variable "storage_network_id" {
 resource "previder_staas_environment" "nfs" {
   name    = "app-nfs"
   type    = "NFS"
-  cluster = "<STaaS cluster object id>"
+  cluster = "production_pdc1"
   windows = false
 
   volumes = {
@@ -53,7 +53,7 @@ resource "previder_staas_environment" "nfs" {
 resource "previder_staas_environment" "my_test_environment" {
   name    = "MyTestEnv"
   type    = "NFS"
-  cluster = "5ff6d4cc02d0fc472c40bc17"
+  cluster = "production_pdc1"
   windows = true
   volumes = {
     "TofuVol1" = {
@@ -89,7 +89,7 @@ resource "previder_staas_environment" "my_test_environment" {
 
 ### Required
 
-- `cluster` (String) Object ID of the STaaS cluster. The clusters available to your account are listed in the Previder Portal
+- `cluster` (String) Object ID or label of the STaaS cluster: `production_pdc1`, `production_pdc2`, `backup_pdc1` or `backup_pdc2`. The provider resolves a label through the Previder API when creating the environment. The clusters available to your account are listed in the Previder Portal
 - `name` (String) Name of the STaaS environment (maximum 50 characters)
 - `networks` (Attributes Map) Map of networks the environment is connected to. The keys must exactly match the network ID. Networks are always handled alphabetically (see [below for nested schema](#nestedatt--networks))
 - `type` (String) Type of the STaaS environment. Only `NFS` is currently supported

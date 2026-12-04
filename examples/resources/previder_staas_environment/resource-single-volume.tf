@@ -8,7 +8,7 @@ variable "storage_network_id" {
 resource "previder_staas_environment" "nfs" {
   name    = "app-nfs"
   type    = "NFS"
-  cluster = "<STaaS cluster object id>"
+  cluster = "production_pdc1"
   windows = false
 
   volumes = {

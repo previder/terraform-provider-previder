@@ -3,7 +3,7 @@
 resource "previder_staas_environment" "my_test_environment" {
   name    = "MyTestEnv"
   type    = "NFS"
-  cluster = "5ff6d4cc02d0fc472c40bc17"
+  cluster = "production_pdc1"
   windows = true
   volumes = {
     "TofuVol1" = {
