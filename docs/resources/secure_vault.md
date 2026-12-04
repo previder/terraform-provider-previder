@@ -43,7 +43,7 @@ output "secure_vault_token" {
 
 ### Required
 
-- `name` (String) Name of the secure vault
+- `name` (String) Name of the secure vault (maximum 100 characters)
 
 ### Optional
 

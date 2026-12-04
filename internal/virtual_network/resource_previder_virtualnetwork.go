@@ -57,11 +57,11 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			MarkdownDescription: "Name of the virtual network",
+			MarkdownDescription: "Name of the virtual network (maximum 50 characters)",
 			Required:            true,
 		},
 		"type": schema.StringAttribute{
-			MarkdownDescription: "Network type, e.g. `VLAN`. Changing this forces replacement",
+			MarkdownDescription: "Network type, e.g. `VLAN`, `VXLAN` or `IAN`. Changing this forces replacement",
 			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplace(),

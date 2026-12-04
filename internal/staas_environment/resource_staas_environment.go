@@ -63,11 +63,11 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			MarkdownDescription: "Name of the STaaS environment",
+			MarkdownDescription: "Name of the STaaS environment (maximum 50 characters)",
 			Required:            true,
 		},
 		"cluster": schema.StringAttribute{
-			MarkdownDescription: "ID of the STaaS cluster",
+			MarkdownDescription: "Object ID of the STaaS cluster. The clusters available to your account are listed in the Previder Portal",
 			Required:            true,
 		},
 		"state": schema.StringAttribute{
@@ -79,7 +79,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			Required:            true,
 		},
 		"windows": schema.BoolAttribute{
-			MarkdownDescription: "Set Windows specific flags on this STaaS environment. Default: `true`",
+			MarkdownDescription: "Set Windows specific flags for mounting on Windows (NFS only). Default: `true`",
 			Optional:            true,
 		},
 		// Maps are always ordered by key by Terraform
@@ -100,11 +100,11 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						Required:            true,
 					},
 					"size_mb": schema.Int64Attribute{
-						MarkdownDescription: "Size of the volume in MB",
+						MarkdownDescription: "Size of the volume in MB (minimum 1024). Volumes can only grow; shrinking is not possible",
 						Required:            true,
 					},
 					"type": schema.StringAttribute{
-						MarkdownDescription: "Storage type of the volume, e.g. `express`",
+						MarkdownDescription: "Storage type of the volume. Production clusters offer `express`, `performance` and `premium`; backup clusters offer `backup`",
 						Required:            true,
 					},
 					"state": schema.StringAttribute{
@@ -115,12 +115,12 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"allowed_ips_ro": schema.ListAttribute{
-						MarkdownDescription: "CIDRs with read-only access to the volume",
+						MarkdownDescription: "CIDRs with read-only access to the volume (NFS only)",
 						Optional:            true,
 						ElementType:         types.StringType,
 					},
 					"allowed_ips_rw": schema.ListAttribute{
-						MarkdownDescription: "CIDRs with read-write access to the volume",
+						MarkdownDescription: "CIDRs with read-write access to the volume (NFS only)",
 						Optional:            true,
 						ElementType:         types.StringType,
 					},
@@ -153,7 +153,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"network_id": schema.StringAttribute{
-						MarkdownDescription: "ID of the virtual network",
+						MarkdownDescription: "Object ID of the virtual network. The network must be of type Cloud VLAN",
 						Required:            true,
 					},
 					"network_name": schema.StringAttribute{

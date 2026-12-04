@@ -89,7 +89,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"group": schema.StringAttribute{
-			MarkdownDescription: "ID or name of the group this virtual firewall belongs to",
+			MarkdownDescription: "Object ID of the group this virtual firewall belongs to",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.String{
@@ -111,7 +111,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"network": schema.StringAttribute{
-			MarkdownDescription: "ID or name of the LAN virtual network",
+			MarkdownDescription: "Object ID of the LAN virtual network",
 			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),
@@ -137,7 +137,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			Optional:            true,
 		},
 		"local_domain_name": schema.StringAttribute{
-			MarkdownDescription: "Local domain name handed out by DHCP. Required when `dhcp_enabled` is `true`",
+			MarkdownDescription: "Internal domain name of the DHCP server, e.g. `int`. Required when `dhcp_enabled` is `true`",
 			Optional:            true,
 			Computed:            true,
 			Default:             stringdefault.StaticString("int"),
@@ -147,7 +147,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			Required:            true,
 		},
 		"nameservers": schema.ListAttribute{
-			MarkdownDescription: "Upstream name servers. Required when `dns_enabled` is `true`",
+			MarkdownDescription: "List of upstream IPv4 name servers. Required when `dns_enabled` is `true`",
 			ElementType:         types.StringType,
 			Optional:            true,
 		},
@@ -180,7 +180,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"source": schema.StringAttribute{
-						MarkdownDescription: "Source CIDR the rule applies to",
+						MarkdownDescription: "Optional source CIDR to restrict the rule to, e.g. `203.0.113.0/24`",
 						Optional:            true,
 						Computed:            true,
 						PlanModifiers: []planmodifier.String{
@@ -207,7 +207,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"nat_destination": schema.StringAttribute{
-						MarkdownDescription: "Destination IP address on the LAN",
+						MarkdownDescription: "IPv4 destination address on the LAN",
 						Required:            true,
 					},
 					"nat_port": schema.Int32Attribute{

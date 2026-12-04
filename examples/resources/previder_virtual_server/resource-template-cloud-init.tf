@@ -10,7 +10,7 @@ resource "previder_virtual_server" "web01" {
   cpu_cores       = 2
   memory          = 4096
   compute_cluster = "express"
-  template        = "<template name or object id>"
+  template        = "ubuntu2404"
 
   network_interfaces = {
     "NIC1" = {

@@ -4,7 +4,7 @@ resource "previder_kubernetes_cluster" "testcluster" {
   cni                          = "cilium"
   network                      = "LocalNetIpBlock"
   vips                         = ["10.5.0.3"]
-  version                      = "1.30.0"
+  version                      = "1.36.6"
   auto_update                  = false
   minimal_nodes                = 1
   control_plane_cpu_cores      = 2

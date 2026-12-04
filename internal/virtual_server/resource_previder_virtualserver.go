@@ -64,23 +64,23 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			MarkdownDescription: "Name of the virtual server",
+			MarkdownDescription: "Name of the virtual server (maximum 50 characters)",
 			Required:            true,
 		},
 		"compute_cluster": schema.StringAttribute{
-			MarkdownDescription: "Compute cluster to deploy the virtual server on, e.g. `express-pdc2`",
+			MarkdownDescription: "Name of the compute cluster to deploy the virtual server on: `express`, `express-pdc1`, `express-pdc2`, `performance`, `performance-pdc1`, `performance-pdc2`, `entry`, `entry-pdc1`, `entry-pdc2` or `premium`. The available compute clusters can differ per account",
 			Required:            true,
 		},
 		"memory": schema.Int64Attribute{
-			MarkdownDescription: "Amount of memory in MB",
+			MarkdownDescription: "Memory in MB (minimum 512)",
 			Required:            true,
 		},
 		"cpu_cores": schema.Int64Attribute{
-			MarkdownDescription: "Number of CPU cores",
+			MarkdownDescription: "Number of CPU cores (minimum 1)",
 			Required:            true,
 		},
 		"cpu_sockets": schema.Int64Attribute{
-			MarkdownDescription: "Number of CPU sockets",
+			MarkdownDescription: "Number of CPU sockets to spread the cores over (1-32). `cpu_cores` must be divisible by `cpu_sockets`. Defaults to one socket per core",
 			Optional:            true,
 		},
 		"group": schema.StringAttribute{
@@ -108,7 +108,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"size": schema.Int64Attribute{
-						MarkdownDescription: "Size of the disk in MB",
+						MarkdownDescription: "Size of the disk in MB. Disks can only grow; shrinking is not possible",
 						Required:            true,
 					},
 					"label": schema.StringAttribute{
@@ -158,7 +158,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 						},
 					},
 					"type": schema.StringAttribute{
-						MarkdownDescription: "Type of the network interface",
+						MarkdownDescription: "Type of the network interface: `E1000`, `E1000E` or `VMXNET3`. Only used when the network interface is created",
 						Optional:            true,
 						Computed:            true,
 						PlanModifiers: []planmodifier.String{
@@ -213,7 +213,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"template": schema.StringAttribute{
-			MarkdownDescription: "Template to deploy the virtual server from. One of `template`, `guest_id` or `source` is required",
+			MarkdownDescription: "Name of the template to deploy the virtual server from, e.g. `ubuntu2404`, `debian12`, `rocky9` or `windows2022`. The available templates and their minimal CPU, memory and disk sizes are listed in the Previder Portal. One of `template`, `guest_id` or `source` is required",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.String{
@@ -221,7 +221,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"guest_id": schema.StringAttribute{
-			MarkdownDescription: "Guest OS identifier, e.g. `other4xLinux64Guest`. One of `template`, `guest_id` or `source` is required",
+			MarkdownDescription: "VMware guest OS identifier for an empty virtual server, e.g. `other4xLinux64Guest`, `ubuntu64Guest` or `windows2019srvNext_64Guest`. One of `template`, `guest_id` or `source` is required",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.String{
@@ -229,7 +229,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"source": schema.StringAttribute{
-			MarkdownDescription: "Source virtual server to clone from. One of `template`, `guest_id` or `source` is required",
+			MarkdownDescription: "Object ID of the virtual server to clone. One of `template`, `guest_id` or `source` is required",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.String{
@@ -237,7 +237,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"user_data": schema.StringAttribute{
-			MarkdownDescription: "Cloud-init user data passed to the virtual server",
+			MarkdownDescription: "Provisioning data for the virtual server, e.g. a cloud-init configuration. The content must match the provisioning type of the template or source virtual server",
 			Optional:            true,
 		},
 		"termination_protection": schema.BoolAttribute{
@@ -249,11 +249,11 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"state": schema.StringAttribute{
-			MarkdownDescription: "Current state of the virtual server",
+			MarkdownDescription: "Current state of the virtual server, e.g. `POWEREDON`, `POWEREDOFF`, `DEPLOYING` or `FAILED`",
 			Computed:            true,
 		},
 		"provisioning_type": schema.StringAttribute{
-			MarkdownDescription: "Provisioning type used when deploying the virtual server",
+			MarkdownDescription: "Provisioning type used for `user_data`: `NONE`, `CLOUD_INIT_OVF`, `CLOUD_INIT_OVF2`, `CLOUD_INIT_GUEST_INFO`, `CLOUD_INIT_VMWARE`, `CONFIG_DRIVE_2`, `SYSPREP`, `SYSPREP_TEXT` or `KICKSTART`. Must match how the source virtual server was prepared",
 			Computed:            false,
 			Optional:            true,
 		},

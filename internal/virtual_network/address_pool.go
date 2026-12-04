@@ -36,11 +36,11 @@ func addressPoolSchemaAttributes() map[string]schema.Attribute {
 			},
 		},
 		"start": schema.StringAttribute{
-			MarkdownDescription: "First address of the pool",
+			MarkdownDescription: "First address (IPv4 or IPv6) of the pool",
 			Required:            true,
 		},
 		"end": schema.StringAttribute{
-			MarkdownDescription: "Last address of the pool",
+			MarkdownDescription: "Last address (IPv4 or IPv6) of the pool",
 			Required:            true,
 		},
 		"mask": schema.StringAttribute{

@@ -106,18 +106,18 @@ resource "previder_virtual_firewall" "fw01" {
 - `dns_enabled` (Boolean) Enable the DNS resolver on the LAN
 - `lan_address` (String) LAN address in CIDR notation, e.g. `192.168.1.1/24`
 - `name` (String) Name of the virtual firewall
-- `network` (String) ID or name of the LAN virtual network
+- `network` (String) Object ID of the LAN virtual network
 - `type` (String) Type of the virtual firewall, e.g. `previder`
 
 ### Optional
 
 - `dhcp_range_end` (String) Last address of the DHCP range. Required when `dhcp_enabled` is `true`
 - `dhcp_range_start` (String) First address of the DHCP range. Required when `dhcp_enabled` is `true`
-- `group` (String) ID or name of the group this virtual firewall belongs to
+- `group` (String) Object ID of the group this virtual firewall belongs to
 - `icmp_lan_enabled` (Boolean) Allow ICMP on the LAN interface. Default: `true`
 - `icmp_wan_enabled` (Boolean) Allow ICMP on the WAN interface. Default: `true`
-- `local_domain_name` (String) Local domain name handed out by DHCP. Required when `dhcp_enabled` is `true`
-- `nameservers` (List of String) Upstream name servers. Required when `dns_enabled` is `true`
+- `local_domain_name` (String) Internal domain name of the DHCP server, e.g. `int`. Required when `dhcp_enabled` is `true`
+- `nameservers` (List of String) List of upstream IPv4 name servers. Required when `dns_enabled` is `true`
 - `nat_rules` (Attributes Map) Map of NAT rules. The map key is used as the rule description (see [below for nested schema](#nestedatt--nat_rules))
 - `termination_protected` (Boolean) Protect the virtual firewall from being deleted
 
@@ -136,14 +136,14 @@ resource "previder_virtual_firewall" "fw01" {
 Required:
 
 - `active` (Boolean) Whether the NAT rule is active
-- `nat_destination` (String) Destination IP address on the LAN
+- `nat_destination` (String) IPv4 destination address on the LAN
 - `nat_port` (Number) Port on the destination host
 - `port` (Number) External port
 - `protocol` (String) Protocol, either `TCP` or `UDP`
 
 Optional:
 
-- `source` (String) Source CIDR the rule applies to
+- `source` (String) Optional source CIDR to restrict the rule to, e.g. `203.0.113.0/24`
 
 Read-Only:
 

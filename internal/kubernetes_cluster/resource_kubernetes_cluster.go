@@ -72,7 +72,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"version": schema.StringAttribute{
-			MarkdownDescription: "Kubernetes version. Required when `auto_update` is `false`",
+			MarkdownDescription: "Kubernetes version to install, e.g. `1.36.6`. The supported versions are listed in the Previder Portal. Required when `auto_update` is `false`",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.String{
@@ -80,7 +80,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"vips": schema.ListAttribute{
-			MarkdownDescription: "Virtual IP address(es) in your own network to reach the cluster",
+			MarkdownDescription: "Virtual IP address(es) in your own network to reach the cluster. Changing this forces replacement",
 			Required:            true,
 			ElementType:         types.StringType,
 			PlanModifiers: []planmodifier.List{
@@ -88,12 +88,12 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"endpoints": schema.ListAttribute{
-			MarkdownDescription: "Extra SANs with which the cluster certificates will be reachable",
+			MarkdownDescription: "Extra SANs with which the cluster certificates will be reachable. Cannot be changed after creation",
 			Optional:            true,
 			ElementType:         types.StringType,
 		},
 		"minimal_nodes": schema.Int64Attribute{
-			MarkdownDescription: "Default number of worker nodes",
+			MarkdownDescription: "Minimum number of worker nodes (minimum 1)",
 			Required:            true,
 		},
 		"maximal_nodes": schema.Int64Attribute{
@@ -105,14 +105,14 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"auto_update": schema.BoolAttribute{
-			MarkdownDescription: "Automatically update the Kubernetes version. Required when `version` is not set",
+			MarkdownDescription: "Let Previder always update the cluster to the latest supported Kubernetes version. Required when `version` is not set",
 			Optional:            true,
 			PlanModifiers: []planmodifier.Bool{
 				boolplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"auto_scale_enabled": schema.BoolAttribute{
-			MarkdownDescription: "Enable automatic scaling of worker nodes between `minimal_nodes` and `maximal_nodes`",
+			MarkdownDescription: "Add worker nodes, up to `maximal_nodes`, when pods cannot be scheduled",
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.Bool{
@@ -120,27 +120,27 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"control_plane_cpu_cores": schema.Int64Attribute{
-			MarkdownDescription: "Number of CPU cores per control plane node",
+			MarkdownDescription: "Number of CPU cores per control plane node (minimum 2)",
 			Required:            true,
 		},
 		"control_plane_memory_gb": schema.Int64Attribute{
-			MarkdownDescription: "Memory per control plane node in GB",
+			MarkdownDescription: "Memory per control plane node in GB (minimum 2)",
 			Required:            true,
 		},
 		"control_plane_storage_gb": schema.Int64Attribute{
-			MarkdownDescription: "Storage per control plane node in GB",
+			MarkdownDescription: "Storage per control plane node in GB (minimum 25)",
 			Required:            true,
 		},
 		"node_cpu_cores": schema.Int64Attribute{
-			MarkdownDescription: "Number of CPU cores per worker node",
+			MarkdownDescription: "Number of CPU cores per worker node (minimum 2)",
 			Required:            true,
 		},
 		"node_memory_gb": schema.Int64Attribute{
-			MarkdownDescription: "Memory per worker node in GB",
+			MarkdownDescription: "Memory per worker node in GB (minimum 2)",
 			Required:            true,
 		},
 		"node_storage_gb": schema.Int64Attribute{
-			MarkdownDescription: "Storage per worker node in GB",
+			MarkdownDescription: "Storage per worker node in GB (minimum 25)",
 			Required:            true,
 		},
 		"compute_cluster": schema.StringAttribute{
@@ -148,7 +148,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			Required:            true,
 		},
 		"cni": schema.StringAttribute{
-			MarkdownDescription: "CNI to install. Leave empty to install your own CNI, or choose a supported CNI from the Previder Portal",
+			MarkdownDescription: "CNI to preinstall: Calico or Cilium. Leave empty to install your own CNI. Changing this forces replacement",
 			Optional:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplace(),
@@ -159,7 +159,7 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			Required:            true,
 		},
 		"network": schema.StringAttribute{
-			MarkdownDescription: "ID or name of the virtual network the cluster is deployed in",
+			MarkdownDescription: "Object ID or name of the virtual network the cluster is deployed in. Changing this forces replacement",
 			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),

@@ -54,7 +54,7 @@ func (r *secureVaultResourceImpl) Schema(_ context.Context, _ resource.SchemaReq
 			},
 		},
 		"name": schema.StringAttribute{
-			MarkdownDescription: "Name of the secure vault",
+			MarkdownDescription: "Name of the secure vault (maximum 100 characters)",
 			Required:            true,
 		},
 		"group": schema.StringAttribute{

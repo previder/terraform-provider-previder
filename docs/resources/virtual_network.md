@@ -63,8 +63,8 @@ output "address_pool_id" {
 
 ### Required
 
-- `name` (String) Name of the virtual network
-- `type` (String) Network type, e.g. `VLAN`. Changing this forces replacement
+- `name` (String) Name of the virtual network (maximum 50 characters)
+- `type` (String) Network type, e.g. `VLAN`, `VXLAN` or `IAN`. Changing this forces replacement
 
 ### Optional
 
@@ -80,9 +80,9 @@ output "address_pool_id" {
 
 Required:
 
-- `end` (String) Last address of the pool
+- `end` (String) Last address (IPv4 or IPv6) of the pool
 - `mask` (String) Network mask of the pool, e.g. `255.255.255.0` for IPv4 or `ffff:ffff:ffff:ffff::` for IPv6
-- `start` (String) First address of the pool
+- `start` (String) First address (IPv4 or IPv6) of the pool
 - `type` (String) Address type, either `IPV4` or `IPV6`
 
 Optional:

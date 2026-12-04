@@ -89,15 +89,15 @@ resource "previder_staas_environment" "my_test_environment" {
 
 ### Required
 
-- `cluster` (String) ID of the STaaS cluster
-- `name` (String) Name of the STaaS environment
+- `cluster` (String) Object ID of the STaaS cluster. The clusters available to your account are listed in the Previder Portal
+- `name` (String) Name of the STaaS environment (maximum 50 characters)
 - `networks` (Attributes Map) Map of networks the environment is connected to. The keys must exactly match the network ID. Networks are always handled alphabetically (see [below for nested schema](#nestedatt--networks))
 - `type` (String) Type of the STaaS environment. Only `NFS` is currently supported
 - `volumes` (Attributes Map) Map of volumes. The keys must exactly match the volume name. Volumes are always handled alphabetically (see [below for nested schema](#nestedatt--volumes))
 
 ### Optional
 
-- `windows` (Boolean) Set Windows specific flags on this STaaS environment. Default: `true`
+- `windows` (Boolean) Set Windows specific flags for mounting on Windows (NFS only). Default: `true`
 
 ### Read-Only
 
@@ -110,7 +110,7 @@ resource "previder_staas_environment" "my_test_environment" {
 Required:
 
 - `cidr` (String) IP address of the environment in the network, in CIDR notation
-- `network_id` (String) ID of the virtual network
+- `network_id` (String) Object ID of the virtual network. The network must be of type Cloud VLAN
 
 Optional:
 
@@ -129,13 +129,13 @@ Read-Only:
 Required:
 
 - `name` (String) Name of the volume
-- `size_mb` (Number) Size of the volume in MB
-- `type` (String) Storage type of the volume, e.g. `express`
+- `size_mb` (Number) Size of the volume in MB (minimum 1024). Volumes can only grow; shrinking is not possible
+- `type` (String) Storage type of the volume. Production clusters offer `express`, `performance` and `premium`; backup clusters offer `backup`
 
 Optional:
 
-- `allowed_ips_ro` (List of String) CIDRs with read-only access to the volume
-- `allowed_ips_rw` (List of String) CIDRs with read-write access to the volume
+- `allowed_ips_ro` (List of String) CIDRs with read-only access to the volume (NFS only)
+- `allowed_ips_rw` (List of String) CIDRs with read-write access to the volume (NFS only)
 - `synchronous_environment_id` (String) ID of the STaaS environment this volume is synchronously replicated to
 - `synchronous_environment_name` (String) Name of the STaaS environment this volume is synchronously replicated to
 

@@ -60,7 +60,7 @@ resource "previder_kubernetes_cluster" "testcluster" {
   cni                          = "cilium"
   network                      = "LocalNetIpBlock"
   vips                         = ["10.5.0.3"]
-  version                      = "1.30.0"
+  version                      = "1.36.6"
   auto_update                  = false
   minimal_nodes                = 1
   control_plane_cpu_cores      = 2
@@ -80,26 +80,26 @@ resource "previder_kubernetes_cluster" "testcluster" {
 ### Required
 
 - `compute_cluster` (String) Compute cluster for the nodes. A global cluster like `express` spreads the nodes over locations; a specific location such as `express-pdc1` runs all nodes in that location
-- `control_plane_cpu_cores` (Number) Number of CPU cores per control plane node
-- `control_plane_memory_gb` (Number) Memory per control plane node in GB
-- `control_plane_storage_gb` (Number) Storage per control plane node in GB
+- `control_plane_cpu_cores` (Number) Number of CPU cores per control plane node (minimum 2)
+- `control_plane_memory_gb` (Number) Memory per control plane node in GB (minimum 2)
+- `control_plane_storage_gb` (Number) Storage per control plane node in GB (minimum 25)
 - `high_available_control_plane` (Boolean) Deploy 3 control plane nodes instead of 1
-- `minimal_nodes` (Number) Default number of worker nodes
+- `minimal_nodes` (Number) Minimum number of worker nodes (minimum 1)
 - `name` (String) Name of the Kubernetes cluster
-- `network` (String) ID or name of the virtual network the cluster is deployed in
-- `node_cpu_cores` (Number) Number of CPU cores per worker node
-- `node_memory_gb` (Number) Memory per worker node in GB
-- `node_storage_gb` (Number) Storage per worker node in GB
-- `vips` (List of String) Virtual IP address(es) in your own network to reach the cluster
+- `network` (String) Object ID or name of the virtual network the cluster is deployed in. Changing this forces replacement
+- `node_cpu_cores` (Number) Number of CPU cores per worker node (minimum 2)
+- `node_memory_gb` (Number) Memory per worker node in GB (minimum 2)
+- `node_storage_gb` (Number) Storage per worker node in GB (minimum 25)
+- `vips` (List of String) Virtual IP address(es) in your own network to reach the cluster. Changing this forces replacement
 
 ### Optional
 
-- `auto_scale_enabled` (Boolean) Enable automatic scaling of worker nodes between `minimal_nodes` and `maximal_nodes`
-- `auto_update` (Boolean) Automatically update the Kubernetes version. Required when `version` is not set
-- `cni` (String) CNI to install. Leave empty to install your own CNI, or choose a supported CNI from the Previder Portal
-- `endpoints` (List of String) Extra SANs with which the cluster certificates will be reachable
+- `auto_scale_enabled` (Boolean) Add worker nodes, up to `maximal_nodes`, when pods cannot be scheduled
+- `auto_update` (Boolean) Let Previder always update the cluster to the latest supported Kubernetes version. Required when `version` is not set
+- `cni` (String) CNI to preinstall: Calico or Cilium. Leave empty to install your own CNI. Changing this forces replacement
+- `endpoints` (List of String) Extra SANs with which the cluster certificates will be reachable. Cannot be changed after creation
 - `maximal_nodes` (Number) Maximum number of worker nodes. Required when `auto_scale_enabled` is `true`
-- `version` (String) Kubernetes version. Required when `auto_update` is `false`
+- `version` (String) Kubernetes version to install, e.g. `1.36.6`. The supported versions are listed in the Previder Portal. Required when `auto_update` is `false`
 
 ### Read-Only
 
