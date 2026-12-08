@@ -52,6 +52,7 @@ func (r *resourceImpl) Configure(_ context.Context, req resource.ConfigureReques
 }
 
 func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema.MarkdownDescription = "Manages a Previder virtual firewall, including DHCP, DNS and NAT rules."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the Virtual Firewall",
@@ -61,129 +62,157 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the virtual firewall",
+			Required:            true,
 		},
 		"type": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Type of the virtual firewall, e.g. `previder`",
+			Required:            true,
 		},
 		"type_name": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Display name of the virtual firewall type",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"lan_address": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "LAN address in CIDR notation, e.g. `192.168.1.1/24`",
+			Required:            true,
 		},
 		"wan_address": schema.ListAttribute{
-			ElementType: types.StringType,
-			Computed:    true,
+			MarkdownDescription: "WAN address(es) of the virtual firewall",
+			ElementType:         types.StringType,
+			Computed:            true,
 			PlanModifiers: []planmodifier.List{
 				listplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"group": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Object ID of the group this virtual firewall belongs to",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"group_name": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Name of the group this virtual firewall belongs to",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"state": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Current state of the virtual firewall",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"network": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Object ID of the LAN virtual network",
+			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplaceIfConfigured(),
 			},
 		},
 		"network_name": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Name of the LAN virtual network",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"dhcp_enabled": schema.BoolAttribute{
-			Required: true,
+			MarkdownDescription: "Enable the DHCP server on the LAN",
+			Required:            true,
 		},
 		"dhcp_range_start": schema.StringAttribute{
-			Optional: true,
+			MarkdownDescription: "First address of the DHCP range. Required when `dhcp_enabled` is `true`",
+			Optional:            true,
 		},
 		"dhcp_range_end": schema.StringAttribute{
-			Optional: true,
+			MarkdownDescription: "Last address of the DHCP range. Required when `dhcp_enabled` is `true`",
+			Optional:            true,
 		},
 		"local_domain_name": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
-			Default:  stringdefault.StaticString("int"),
+			MarkdownDescription: "Internal domain name of the DHCP server, e.g. `int`. Required when `dhcp_enabled` is `true`",
+			Optional:            true,
+			Computed:            true,
+			Default:             stringdefault.StaticString("int"),
 		},
 		"dns_enabled": schema.BoolAttribute{
-			Required: true,
+			MarkdownDescription: "Enable the DNS resolver on the LAN",
+			Required:            true,
 		},
 		"nameservers": schema.ListAttribute{
-			ElementType: types.StringType,
-			Optional:    true,
+			MarkdownDescription: "List of upstream IPv4 name servers. Required when `dns_enabled` is `true`",
+			ElementType:         types.StringType,
+			Optional:            true,
 		},
 		"termination_protected": schema.BoolAttribute{
-			Optional: true,
+			MarkdownDescription: "Protect the virtual firewall from being deleted",
+			Optional:            true,
 		},
 		"icmp_wan_enabled": schema.BoolAttribute{
-			Optional: true,
-			Computed: true,
-			Default:  booldefault.StaticBool(true),
+			MarkdownDescription: "Allow ICMP on the WAN interface. Default: `true`",
+			Optional:            true,
+			Computed:            true,
+			Default:             booldefault.StaticBool(true),
 		},
 		"icmp_lan_enabled": schema.BoolAttribute{
-			Optional: true,
-			Computed: true,
-			Default:  booldefault.StaticBool(true),
+			MarkdownDescription: "Allow ICMP on the LAN interface. Default: `true`",
+			Optional:            true,
+			Computed:            true,
+			Default:             booldefault.StaticBool(true),
 		},
 		"nat_rules": schema.MapNestedAttribute{
-			Optional: true,
+			MarkdownDescription: "Map of NAT rules. The map key is used as the rule description",
+			Optional:            true,
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"id": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "ID of the NAT rule",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"source": schema.StringAttribute{
-						Optional: true,
-						Computed: true,
+						MarkdownDescription: "Optional source CIDR to restrict the rule to, e.g. `203.0.113.0/24`",
+						Optional:            true,
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"port": schema.Int32Attribute{
-						Required: true,
+						MarkdownDescription: "External port",
+						Required:            true,
 					},
 					"protocol": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "Protocol, either `TCP` or `UDP`",
+						Required:            true,
 					},
 					"active": schema.BoolAttribute{
-						Required: true,
+						MarkdownDescription: "Whether the NAT rule is active",
+						Required:            true,
 					},
 					"description": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Description of the NAT rule",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"nat_destination": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "IPv4 destination address on the LAN",
+						Required:            true,
 					},
 					"nat_port": schema.Int32Attribute{
-						Required: true,
+						MarkdownDescription: "Port on the destination host",
+						Required:            true,
 					},
 				},
 			},

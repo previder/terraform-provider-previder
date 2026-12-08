@@ -54,6 +54,7 @@ func (r *resourceImpl) Configure(_ context.Context, req resource.ConfigureReques
 }
 
 func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema.MarkdownDescription = "Manages a virtual server in the Previder IaaS environment."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the virtual server",
@@ -63,52 +64,63 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the virtual server (maximum 50 characters)",
+			Required:            true,
 		},
 		"compute_cluster": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the compute cluster to deploy the virtual server on: `express`, `express-pdc1`, `express-pdc2`, `performance`, `performance-pdc1`, `performance-pdc2`, `entry`, `entry-pdc1`, `entry-pdc2` or `premium`. The available compute clusters can differ per account",
+			Required:            true,
 		},
 		"memory": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Memory in MB (minimum 512)",
+			Required:            true,
 		},
 		"cpu_cores": schema.Int64Attribute{
-			Required: true,
+			MarkdownDescription: "Number of CPU cores (minimum 1)",
+			Required:            true,
 		},
 		"cpu_sockets": schema.Int64Attribute{
-			Optional: true,
+			MarkdownDescription: "Number of CPU sockets to spread the cores over (1-32). `cpu_cores` must be divisible by `cpu_sockets`. Defaults to one socket per core",
+			Optional:            true,
 		},
 		"group": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "ID or name of the group this virtual server belongs to. The ID can be found in the Previder Portal as ObjectId, or through the Previder API",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		// Maps are always ordered by key by Terraform
 		"disks": schema.MapNestedAttribute{
-			Required: true,
+			MarkdownDescription: "Map of disks attached to the virtual server. Disks are always handled alphabetically by key",
+			Required:            true,
 			Validators: []validator.Map{
 				validators.MinMax(1, 16),
 			},
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"id": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "ID of the disk",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"size": schema.Int64Attribute{
-						Required: true,
+						MarkdownDescription: "Size of the disk in MB. Disks can only grow; shrinking is not possible",
+						Required:            true,
 					},
 					"label": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Label of the disk",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"uuid": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "UUID of the disk",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
@@ -118,70 +130,81 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 		},
 		// Maps are always ordered by key by Terraform
 		"network_interfaces": schema.MapNestedAttribute{
-			Required: true,
+			MarkdownDescription: "Map of network interfaces attached to the virtual server. Network interfaces are always handled alphabetically by key",
+			Required:            true,
 			Validators: []validator.Map{
 				validators.MinMax(1, 8),
 			},
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"id": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "ID of the network interface",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"network": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "ID or name of the virtual network to connect to. The ID can be found in the Previder Portal as ObjectId, or through the Previder API",
+						Required:            true,
 					},
 					"connected": schema.BoolAttribute{
-						Optional: true,
-						Computed: true,
-						Default:  booldefault.StaticBool(true),
+						MarkdownDescription: "Whether the network interface is connected. Default: `true`",
+						Optional:            true,
+						Computed:            true,
+						Default:             booldefault.StaticBool(true),
 						PlanModifiers: []planmodifier.Bool{
 							boolplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"type": schema.StringAttribute{
-						Optional: true,
-						Computed: true,
+						MarkdownDescription: "Type of the network interface: `E1000`, `E1000E` or `VMXNET3`. Only used when the network interface is created",
+						Optional:            true,
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"assigned_addresses": schema.ListAttribute{
-						ElementType: types.StringType,
-						Computed:    true,
+						MarkdownDescription: "IP addresses assigned to the network interface",
+						ElementType:         types.StringType,
+						Computed:            true,
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"discovered_addresses": schema.ListAttribute{
-						ElementType: types.StringType,
-						Computed:    true,
+						MarkdownDescription: "IP addresses discovered on the network interface",
+						ElementType:         types.StringType,
+						Computed:            true,
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"ipv4_address": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "IPv4 address of the network interface",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"ipv6_address": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "IPv6 address of the network interface",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"mac_address": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "MAC address of the network interface",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"label": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Label of the network interface",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
@@ -190,53 +213,62 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"template": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Name of the template to deploy the virtual server from, e.g. `ubuntu2404`, `debian12`, `rocky9` or `windows2022`. The available templates and their minimal CPU, memory and disk sizes are listed in the Previder Portal. One of `template`, `guest_id` or `source` is required",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"guest_id": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "VMware guest OS identifier for an empty virtual server, e.g. `other4xLinux64Guest`, `ubuntu64Guest` or `windows2019srvNext_64Guest`. One of `template`, `guest_id` or `source` is required",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"source": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Object ID of the virtual server to clone. One of `template`, `guest_id` or `source` is required",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"user_data": schema.StringAttribute{
-			Optional: true,
+			MarkdownDescription: "Provisioning data for the virtual server, e.g. a cloud-init configuration. The content must match the provisioning type of the template or source virtual server",
+			Optional:            true,
 		},
 		"termination_protection": schema.BoolAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "Protect the virtual server from being deleted",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.Bool{
 				boolplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"state": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Current state of the virtual server, e.g. `POWEREDON`, `POWEREDOFF`, `DEPLOYING` or `FAILED`",
+			Computed:            true,
 		},
 		"provisioning_type": schema.StringAttribute{
-			Computed: false,
-			Optional: true,
+			MarkdownDescription: "Provisioning type used for `user_data`: `NONE`, `CLOUD_INIT_OVF`, `CLOUD_INIT_OVF2`, `CLOUD_INIT_GUEST_INFO`, `CLOUD_INIT_VMWARE`, `CONFIG_DRIVE_2`, `SYSPREP`, `SYSPREP_TEXT` or `KICKSTART`. Must match how the source virtual server was prepared",
+			Computed:            false,
+			Optional:            true,
 		},
 		"initial_password": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Initial password of the virtual server, if generated by the API",
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
 		},
 		"tags": schema.ListAttribute{
-			Optional:    true,
-			Computed:    true,
-			ElementType: types.StringType,
+			MarkdownDescription: "List of tags on the virtual server",
+			Optional:            true,
+			Computed:            true,
+			ElementType:         types.StringType,
 			Default: listdefault.StaticValue(
 				types.List(types.SetValueMust(
 					types.StringType,

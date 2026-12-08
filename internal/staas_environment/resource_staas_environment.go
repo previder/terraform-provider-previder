@@ -54,6 +54,7 @@ func (r *resourceImpl) Configure(_ context.Context, req resource.ConfigureReques
 
 func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 
+	resp.Schema.MarkdownDescription = "Manages a Previder STaaS (Storage as a Service) environment with its volumes and network connections.\n\nThe volume and network keys **must** exactly match the name of the object, or Terraform reports that elements have vanished or appeared."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the STaas Environment",
@@ -63,98 +64,119 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the STaaS environment (maximum 50 characters)",
+			Required:            true,
 		},
 		"cluster": schema.StringAttribute{
-			MarkdownDescription: "STaaS cluster ID or cluster label, for example `backup_pdc1`.",
+			MarkdownDescription: "Object ID or label of the STaaS cluster: `production_pdc1`, `production_pdc2`, `backup_pdc1` or `backup_pdc2`. The provider resolves a label through the Previder API when creating the environment. The clusters available to your account are listed in the Previder Portal",
 			Required:            true,
 		},
 		"state": schema.StringAttribute{
-			Computed: true,
+			MarkdownDescription: "Current state of the STaaS environment",
+			Computed:            true,
 		},
 		"type": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Type of the STaaS environment. Only `NFS` is currently supported",
+			Required:            true,
 		},
 		"windows": schema.BoolAttribute{
-			Optional: true,
+			MarkdownDescription: "Set Windows specific flags for mounting on Windows (NFS only). Default: `true`",
+			Optional:            true,
 		},
 		// Maps are always ordered by key by Terraform
 		"volumes": schema.MapNestedAttribute{
-			Required: true,
+			MarkdownDescription: "Map of volumes. The keys must exactly match the volume name. Volumes are always handled alphabetically",
+			Required:            true,
 			Validators: []validator.Map{
 				validators.MinMax(0, 16),
 			},
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"id": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "ID of the volume",
+						Computed:            true,
 					},
 					"name": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "Name of the volume",
+						Required:            true,
 					},
 					"size_mb": schema.Int64Attribute{
-						Required: true,
+						MarkdownDescription: "Size of the volume in MB (minimum 1024). Volumes can only grow; shrinking is not possible",
+						Required:            true,
 					},
 					"type": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "Storage type of the volume. Production clusters offer `express`, `performance` and `premium`; backup clusters offer `backup`",
+						Required:            true,
 					},
 					"state": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Current state of the volume",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"allowed_ips_ro": schema.ListAttribute{
-						Optional:    true,
-						ElementType: types.StringType,
+						MarkdownDescription: "CIDRs with read-only access to the volume (NFS only)",
+						Optional:            true,
+						ElementType:         types.StringType,
 					},
 					"allowed_ips_rw": schema.ListAttribute{
-						Optional:    true,
-						ElementType: types.StringType,
+						MarkdownDescription: "CIDRs with read-write access to the volume (NFS only)",
+						Optional:            true,
+						ElementType:         types.StringType,
 					},
 					"synchronous_environment_id": schema.StringAttribute{
-						Optional: true,
-						Computed: true,
+						MarkdownDescription: "ID of the STaaS environment this volume is synchronously replicated to",
+						Optional:            true,
+						Computed:            true,
 					},
 					"synchronous_environment_name": schema.StringAttribute{
-						Optional: true,
-						Computed: true,
+						MarkdownDescription: "Name of the STaaS environment this volume is synchronously replicated to",
+						Optional:            true,
+						Computed:            true,
 					},
 				},
 			},
 		},
 		"networks": schema.MapNestedAttribute{
-			Required: true,
+			MarkdownDescription: "Map of networks the environment is connected to. The keys must exactly match the network ID. Networks are always handled alphabetically",
+			Required:            true,
 			Validators: []validator.Map{
 				validators.MinMax(0, 16),
 			},
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"id": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "ID of the network connection",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"network_id": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "Object ID of the virtual network. The network must be of type Cloud VLAN",
+						Required:            true,
 					},
 					"network_name": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Name of the virtual network",
+						Computed:            true,
 					},
 					"cidr": schema.StringAttribute{
-						Required: true,
+						MarkdownDescription: "IP address of the environment in the network, in CIDR notation",
+						Required:            true,
 					},
 					"state": schema.StringAttribute{
-						Computed: true,
+						MarkdownDescription: "Current state of the network connection",
+						Computed:            true,
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},
 					},
 					"ip_addresses": schema.ListAttribute{
-						Optional:    true,
-						Computed:    true,
-						ElementType: types.StringType,
+						MarkdownDescription: "IP addresses of the environment in the network",
+						Optional:            true,
+						Computed:            true,
+						ElementType:         types.StringType,
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseStateForUnknown(),
 						},

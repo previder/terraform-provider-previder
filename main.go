@@ -7,6 +7,12 @@ import (
 	"log"
 )
 
+// Format the example Terraform files and generate the provider documentation
+// in the docs/ directory. Run with: go generate ./...
+//
+//go:generate terraform fmt -recursive ./examples/
+//go:generate go tool tfplugindocs generate -provider-name previder
+
 func main() {
 	ctx := context.Background()
 

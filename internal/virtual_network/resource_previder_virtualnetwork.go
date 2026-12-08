@@ -47,6 +47,7 @@ func (r *resourceImpl) Configure(_ context.Context, req resource.ConfigureReques
 
 func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 
+	resp.Schema.MarkdownDescription = "Manages a virtual network and its address pools in the Previder IaaS environment.\n\nThe keys of `address_pools` are stable Terraform-only identifiers and are not sent to the Previder API. Add a key to create a pool, remove one to delete it, and change its values to update it. Importing a network leaves its existing pools under separate management."
 	resp.Schema.Attributes = map[string]schema.Attribute{
 		"id": schema.StringAttribute{
 			MarkdownDescription: "ID of the virtual network",
@@ -56,17 +57,20 @@ func (r *resourceImpl) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 			},
 		},
 		"name": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Name of the virtual network (maximum 50 characters)",
+			Required:            true,
 		},
 		"type": schema.StringAttribute{
-			Required: true,
+			MarkdownDescription: "Network type, e.g. `VLAN`, `VXLAN` or `IAN`. Changing this forces replacement",
+			Required:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.RequiresReplace(),
 			},
 		},
 		"group": schema.StringAttribute{
-			Optional: true,
-			Computed: true,
+			MarkdownDescription: "ID or name of the group this virtual network belongs to",
+			Optional:            true,
+			Computed:            true,
 			PlanModifiers: []planmodifier.String{
 				stringplanmodifier.UseStateForUnknown(),
 			},
