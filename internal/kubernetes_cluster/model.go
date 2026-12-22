@@ -32,7 +32,7 @@ type resourceData struct {
 	KubeConfig                types.String   `tfsdk:"kubeconfig"`
 }
 
-func populateResourceData(client *client.PreviderClient, data *resourceData, in *client.KubernetesClusterExt, plan *resourceData) diag.Diagnostics {
+func populateResourceData(data *resourceData, in *client.KubernetesClusterExt, plan *resourceData) diag.Diagnostics {
 	var diags diag.Diagnostics
 	var newDiags diag.Diagnostics
 
@@ -75,17 +75,6 @@ func populateResourceData(client *client.PreviderClient, data *resourceData, in 
 		data.Network = plan.Network
 	}
 	data.Reference = types.StringValue(in.Reference)
-
-	address := in.Vips[0]
-	if len(in.Endpoints) > 0 {
-		address = in.Endpoints[0]
-	}
-	kubeConfigResponse, err := client.KubernetesCluster.GetKubeConfig(data.Id.ValueString(), address)
-	if err != nil {
-		data.KubeConfig = types.StringNull()
-	} else {
-		data.KubeConfig = types.StringValue(kubeConfigResponse.Config)
-	}
 
 	diags.Append(newDiags...)
 

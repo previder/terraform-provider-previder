@@ -199,7 +199,11 @@ func (r *resourceImpl) Read(ctx context.Context, req resource.ReadRequest, resp 
 		}
 	}
 
-	populateResourceData(r.client, &data, cluster, &state)
+	populateResourceData(&data, cluster, &state)
+	data.KubeConfig = state.KubeConfig
+	if needsKubeConfig(state.KubeConfig, time.Now()) {
+		data.KubeConfig = fetchKubeConfig(r.client, cluster, state.KubeConfig)
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -267,7 +271,8 @@ func (r *resourceImpl) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	populateResourceData(r.client, &data, createdCluster, &plan)
+	populateResourceData(&data, createdCluster, &plan)
+	data.KubeConfig = fetchKubeConfig(r.client, createdCluster, types.StringNull())
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -328,7 +333,13 @@ func (r *resourceImpl) Update(ctx context.Context, req resource.UpdateRequest, r
 		resp.Diagnostics.AddError("Kubernetes Cluster not found", fmt.Sprintln("Kubernetes Cluster is not found after matched in list"))
 	}
 
-	populateResourceData(r.client, &data, updatedCluster, &plan)
+	populateResourceData(&data, updatedCluster, &plan)
+	// Terraform rejects an apply that changes a known planned value, so only
+	// Read renews an existing kubeconfig.
+	data.KubeConfig = plan.KubeConfig
+	if plan.KubeConfig.IsUnknown() {
+		data.KubeConfig = fetchKubeConfig(r.client, updatedCluster, types.StringNull())
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 
@@ -357,7 +368,8 @@ func (r *resourceImpl) ImportState(ctx context.Context, req resource.ImportState
 
 	var cluster, _ = r.client.KubernetesCluster.Get(req.ID)
 
-	populateResourceData(r.client, &data, cluster, nil)
+	populateResourceData(&data, cluster, nil)
+	data.KubeConfig = fetchKubeConfig(r.client, cluster, types.StringNull())
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 
 }
