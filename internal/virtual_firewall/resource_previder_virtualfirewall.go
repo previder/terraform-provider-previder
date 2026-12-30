@@ -442,7 +442,7 @@ func (r *resourceImpl) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	populateResourceData(&data, updatedFirewall, rules, &state)
+	populateResourceData(&data, updatedFirewall, rules, &plan)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 
