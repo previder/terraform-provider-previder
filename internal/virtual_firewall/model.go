@@ -44,6 +44,13 @@ type resourceDataNatRule struct {
 	NatPort        types.Int32  `tfsdk:"nat_port"`
 }
 
+func nullIfEmpty(value string, fallback types.String) types.String {
+	if value == "" {
+		return fallback
+	}
+	return types.StringValue(value)
+}
+
 func populateResourceData(data *resourceData, in *client.VirtualFirewallExt, inNatRules *[]client.VirtualFirewallNatRule, plan *resourceData) diag.Diagnostics {
 	var diags diag.Diagnostics
 	var newDiags diag.Diagnostics
@@ -77,9 +84,12 @@ func populateResourceData(data *resourceData, in *client.VirtualFirewallExt, inN
 	data.WanAddress = readWanAddressValue
 
 	data.DhcpEnabled = types.BoolValue(in.DhcpEnabled)
-	data.DhcpRangeStart = types.StringValue(in.DhcpRangeStart)
-	data.DhcpRangeEnd = types.StringValue(in.DhcpRangeEnd)
-	data.LocalDomainName = types.StringValue(in.LocalDomainName)
+	// The API returns empty strings for these fields when DHCP is disabled.
+	// Respect the plan: keep a configured value (or default), and use null
+	// only when the attribute was not configured.
+	data.DhcpRangeStart = nullIfEmpty(in.DhcpRangeStart, plan.DhcpRangeStart)
+	data.DhcpRangeEnd = nullIfEmpty(in.DhcpRangeEnd, plan.DhcpRangeEnd)
+	data.LocalDomainName = nullIfEmpty(in.LocalDomainName, plan.LocalDomainName)
 	data.DnsEnabled = types.BoolValue(in.DnsEnabled)
 	var readNameservers []attr.Value
 	for _, nameserver := range in.Nameservers {
@@ -106,7 +116,13 @@ func populateResourceData(data *resourceData, in *client.VirtualFirewallExt, inN
 			NatPort:        types.Int32Value(int32(natRule.NatPort)),
 		}
 	}
-	data.NatRules = readNatRules
+	if len(readNatRules) == 0 && plan.NatRules == nil {
+		// No rules configured and none exist: keep null instead of an
+		// empty map to stay consistent with the plan.
+		data.NatRules = nil
+	} else {
+		data.NatRules = readNatRules
+	}
 
 	diags.Append(newDiags...)
 
