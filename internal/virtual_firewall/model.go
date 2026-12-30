@@ -44,6 +44,9 @@ type resourceDataNatRule struct {
 	NatPort        types.Int32  `tfsdk:"nat_port"`
 }
 
+// nullIfEmpty returns the fallback when the API reports an empty string.
+// With DHCP disabled the API returns empty strings for the DHCP fields,
+// whatever was configured, so the planned value is kept instead.
 func nullIfEmpty(value string, fallback types.String) types.String {
 	if value == "" {
 		return fallback
@@ -84,9 +87,6 @@ func populateResourceData(data *resourceData, in *client.VirtualFirewallExt, inN
 	data.WanAddress = readWanAddressValue
 
 	data.DhcpEnabled = types.BoolValue(in.DhcpEnabled)
-	// The API returns empty strings for these fields when DHCP is disabled.
-	// Respect the plan: keep a configured value (or default), and use null
-	// only when the attribute was not configured.
 	data.DhcpRangeStart = nullIfEmpty(in.DhcpRangeStart, plan.DhcpRangeStart)
 	data.DhcpRangeEnd = nullIfEmpty(in.DhcpRangeEnd, plan.DhcpRangeEnd)
 	data.LocalDomainName = nullIfEmpty(in.LocalDomainName, plan.LocalDomainName)
@@ -116,12 +116,11 @@ func populateResourceData(data *resourceData, in *client.VirtualFirewallExt, inN
 			NatPort:        types.Int32Value(int32(natRule.NatPort)),
 		}
 	}
+	data.NatRules = readNatRules
 	if len(readNatRules) == 0 && plan.NatRules == nil {
 		// No rules configured and none exist: keep null instead of an
 		// empty map to stay consistent with the plan.
 		data.NatRules = nil
-	} else {
-		data.NatRules = readNatRules
 	}
 
 	diags.Append(newDiags...)
